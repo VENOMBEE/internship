@@ -1,0 +1,2 @@
+[7668:35952:1008/163343.622:INFO:electron_main_delegate.cc(501)] #### AhaElectron (relauncher)  Startup #### cmd:  --no-sandbox
+[7668:35952:1008/163343.996:INFO:electron_main_delegate.cc(269)] #### AhaElectron (relauncher)  Shutdown ####

@@ -1,0 +1,57 @@
+﻿   Γû▓ Next.js 15.3.2
+   - Environments: .env
+
+   Creating an optimized production build ...
+npx : [baseline-browser-mapping] The 
+data in this module is over two 
+months old.  To ensure accurate 
+Baseline data, please update: `npm i 
+baseline-browser-mapping@latest -D`
+At line:1 char:1
++ npx next build 2>&1 | Out-File 
+-Encoding utf8 build-output.txt; 
+Get-C ...
++ ~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpe 
+   cified: ([baseline-brows...ping@  
+  latest -D`:String) [], RemoteExc   
+ eption
+    + FullyQualifiedErrorId : Native 
+   CommandError
+ 
+ Γ£ô Compiled successfully in 11.0s
+   Linting and checking validity of types ...
+ Γ¿» ESLint: Invalid Options: - 
+Unknown options: useEslintrc, 
+extensions - 'extensions' has been 
+removed.
+Failed to compile.
+
+./src/app/api/current-affairs/[id]/ro
+ute.ts:33:35
+Type error: Property 
+'currentAffairItem' does not exist 
+on type 
+'PrismaClient<PrismaClientOptions, 
+never, DefaultArgs>'.
+
+[0m [90m 31 |[39m     }[0m
+[0m [90m 32 |[39m[0m
+[0m[31m[1m>[22m[39m[90m 33 
+|[39m     [36mconst[39m existing 
+[33m=[39m [36mawait[39m prisma[3
+3m.[39mcurrentAffairItem[33m.[39mf
+indUnique({[0m
+[0m [90m    |[39m                 
+                  
+[31m[1m^[22m[39m[0m
+[0m [90m 34 |[39m       
+where[33m:[39m { id[33m:[39m 
+itemId }[33m,[39m[0m
+[0m [90m 35 |[39m       
+select[33m:[39m {[0m
+[0m [90m 36 |[39m         
+id[33m:[39m 
+[36mtrue[39m[33m,[39m[0m
+Next.js build worker exited with 
+code: 1 and signal: null

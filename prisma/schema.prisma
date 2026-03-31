@@ -1,0 +1,676 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id               String            @id @default(cuid())
+  name             String?
+  email            String            @unique
+  emailVerified    DateTime?
+  image            String?
+  password         String?
+  role             String            @default("user")
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  phone            String?
+  dateOfBirth      DateTime?
+  address          String?
+  city             String?
+  state            String?
+  pincode          String?
+  preferredExams   String?
+  isPremium        Boolean           @default(false)
+  premiumUntil     DateTime?
+  accounts         Account[]
+  sessions         Session[]
+  subscriptions    Subscription[]
+  liveTestAttempts LiveTestAttempt[]
+  testAttempts     TestAttempt[]
+  bookmarks        Bookmark[]
+  alerts           Alert[]
+  couponRedemptions CouponRedemption[]
+}
+
+model Coupon {
+  id                String    @id @default(cuid())
+  code              String    @unique
+  description       String?
+  discountType      String    @default("PERCENTAGE") // PERCENTAGE, FIXED, FREE
+  discountValue     Float     @default(100)        // 100% = free
+  durationDays      Int       @default(90)         // Subscription duration
+  maxRedemptions    Int?                           // null = unlimited
+  currentRedemptions Int      @default(0)
+  maxPerUser        Int       @default(1)          // How many times one user can use
+  validFrom         DateTime  @default(now())
+  validUntil        DateTime?                      // null = no expiry
+  isActive          Boolean   @default(true)
+  createdBy         String?                        // Admin who created
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  
+  redemptions       CouponRedemption[]
+  
+  @@index([code])
+  @@index([isActive])
+  @@map("coupons")
+}
+
+model CouponRedemption {
+  id              String   @id @default(cuid())
+  couponId        String
+  userId          String
+  subscriptionId  String?
+  redeemedAt      DateTime @default(now())
+  
+  coupon          Coupon   @relation(fields: [couponId], references: [id])
+  user            User     @relation(fields: [userId], references: [id])
+  
+  @@unique([couponId, userId, subscriptionId])
+  @@index([userId])
+  @@index([couponId])
+  @@map("coupon_redemptions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model ExamCategory {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  slug        String       @unique
+  description String?
+  isActive    Boolean      @default(true)
+  showDialog  Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  examNames   ExamName[]
+  examYears   ExamYear[]
+  mockTests   MockTest[]
+  pdfUploads  PdfUpload[]
+  testSeries  TestSeries[]
+
+  @@map("exam_categories")
+}
+
+model ExamName {
+  id         String       @id @default(cuid())
+  name       String
+  slug       String
+  categoryId String
+  isActive   Boolean      @default(true)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  category   ExamCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  exams      Exam[]
+  mockTests  MockTest[]
+  pdfUploads PdfUpload[]
+
+  @@unique([categoryId, slug])
+  @@map("exam_names")
+}
+
+model ExamYear {
+  id         String       @id @default(cuid())
+  year       Int
+  categoryId String
+  isActive   Boolean      @default(true)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  category   ExamCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  exams      Exam[]
+
+  @@unique([categoryId, year])
+  @@map("exam_years")
+}
+
+model TestSeries {
+  id              String           @id @default(cuid())
+  name            String
+  slug            String
+  description     String?
+  categoryId      String
+  isActive        Boolean          @default(true)
+  isFree          Boolean          @default(false)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  exams           Exam[]
+  category        ExamCategory     @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  testSeriesExams TestSeriesExam[]
+
+  @@unique([categoryId, slug])
+  @@map("test_series")
+}
+
+model TestSeriesExam {
+  id           String     @id @default(cuid())
+  testSeriesId String
+  examId       String
+  order        Int?
+  createdAt    DateTime   @default(now())
+  exam         Exam       @relation(fields: [examId], references: [id], onDelete: Cascade)
+  testSeries   TestSeries @relation(fields: [testSeriesId], references: [id], onDelete: Cascade)
+
+  @@unique([testSeriesId, examId])
+  @@map("test_series_exams")
+}
+
+model Exam {
+  id                String             @id @default(cuid())
+  title             String
+  titleHindi        String?
+  slug              String
+  description       String?
+  descriptionHindi String?
+  examUrl           String
+  examType          String             @default("mock")
+  isActive          Boolean            @default(true)
+  isFree            Boolean            @default(false)
+  duration          Int?
+  totalMarks        Int?
+  yearId            String?
+  examNameId        String?
+  testSeriesId      String?
+  scheduledAt       DateTime?
+  examEndTime       DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  testMode          String?            @default("full")
+  publicCode        Int?               @unique
+  defaultMarksPerQuestion Int?         @default(1)
+  defaultNegativeMarks    Float?
+  defaultHasNegativeMarks Boolean      @default(false)
+  defaultNegativeMarksIfUnattempted Float?
+  defaultHasNegativeMarksIfUnattempted Boolean @default(false)
+  examName          ExamName?          @relation(fields: [examNameId], references: [id])
+  testSeries        TestSeries?        @relation(fields: [testSeriesId], references: [id])
+  examYear          ExamYear?          @relation(fields: [yearId], references: [id], onDelete: Cascade)
+  freeMaterialItems FreeMaterialItem[]
+  liveTestAttempts  LiveTestAttempt[]
+  questions         Question[]
+  sections          TestSection[]
+  testSeriesExams   TestSeriesExam[]
+
+  @@unique([yearId, slug])
+  @@map("exams")
+}
+
+model Subscription {
+  id          String    @id @default(cuid())
+  userId      String
+  type        String
+  status      String
+  startDate   DateTime
+  endDate     DateTime
+  amount      Float?
+  currency    String?
+  paymentId   String?
+  orderId     String?
+  couponCode  String?
+  couponType  String?
+  isAutoRenew Boolean   @default(false)
+  cancelledAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type])
+}
+
+model PremiumConfig {
+  id                       Int      @id @default(autoincrement())
+  subscriptionDurationDays Int      @default(90)
+  originalPrice            Float    @default(499)
+  discountPercentage       Float    @default(100)
+  couponCode               String   @default("FREE499")
+  isActive                 Boolean  @default(true)
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+}
+
+model AdminSettings {
+  id                     String   @id @default(cuid())
+  defaultFreeDuration    Int      @default(90)
+  defaultPremiumDuration Int      @default(365)
+  promotionalMessage     String   @default("Limited Time Offer: All Exams Test Series for 1 Year @ ₹0")
+  isPromotionActive      Boolean  @default(true)
+  maxFreeTrials          Int      @default(1)
+  referralBonus          Int      @default(30)
+  heroBannerMessage      String?
+  isHeroBannerActive     Boolean  @default(false)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@map("admin_settings")
+}
+
+model PdfUpload {
+  id            String        @id @default(cuid())
+  originalName  String
+  fileName      String        @unique
+  filePath      String
+  fileSize      Int
+  uploadedBy    String
+  status        String        @default("UPLOADED")
+  processingLog String?
+  categoryId    String?
+  examNameId    String?
+  year          Int?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  mockTests     MockTest[]
+  category      ExamCategory? @relation(fields: [categoryId], references: [id])
+  examName      ExamName?     @relation(fields: [examNameId], references: [id])
+
+  @@map("pdf_uploads")
+}
+
+model MockTest {
+  id              String        @id @default(cuid())
+  title           String
+  titleHindi      String?
+  slug            String        @unique
+  description     String?
+  descriptionHindi String?
+  instructions    String?
+  instructionsHindi String?
+  duration        Int
+  totalMarks      Int
+  negativeMarking Float?
+  passingMarks    Int?
+  isActive        Boolean       @default(true)
+  isFree          Boolean       @default(false)
+  testType        String        @default("mock")
+  testMode        String        @default("full")
+  categoryId      String
+  examNameId      String?
+  pdfUploadId     String?
+  docxUploadId    String?
+  folderId        String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  publicCode      Int?          @unique
+  defaultMarksPerQuestion Int?  @default(1)
+  defaultNegativeMarks    Float?
+  defaultHasNegativeMarks Boolean @default(false)
+  defaultNegativeMarksIfUnattempted Float?
+  defaultHasNegativeMarksIfUnattempted Boolean @default(false)
+  category        ExamCategory  @relation(fields: [categoryId], references: [id])
+  docxUpload      DocxUpload?   @relation(fields: [docxUploadId], references: [id])
+  examName        ExamName?     @relation(fields: [examNameId], references: [id])
+  folder          Folder?       @relation(fields: [folderId], references: [id])
+  pdfUpload       PdfUpload?    @relation(fields: [pdfUploadId], references: [id])
+  questions       Question[]
+  attempts        TestAttempt[]
+  sections        TestSection[]
+
+  @@map("mock_tests")
+}
+
+model TestSection {
+  id          String     @id @default(cuid())
+  mockTestId  String?
+  name        String
+  nameHindi   String?
+  order       Int        @default(1)
+  duration    Int?
+  totalMarks  Int?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  description String?
+  descriptionHindi String?
+  examId      String?
+  questions   Question[]
+  exam        Exam?      @relation(fields: [examId], references: [id], onDelete: Cascade)
+  mockTest    MockTest?  @relation(fields: [mockTestId], references: [id], onDelete: Cascade)
+
+  @@unique([mockTestId, order])
+  @@map("test_sections")
+}
+
+model Question {
+  id                            String             @id @default(cuid())
+  mockTestId                    String?
+  sectionId                     String?
+  questionNumber                Int
+  questionText                  String
+  questionTextHindi             String?
+  questionImage                 String?
+  optionA                       String
+  optionAHindi                  String?
+  optionAImage                  String?
+  optionB                       String
+  optionBHindi                  String?
+  optionBImage                  String?
+  optionC                       String
+  optionCHindi                  String?
+  optionCImage                  String?
+  optionD                       String
+  optionDHindi                  String?
+  optionDImage                  String?
+  correctOption                 String
+  explanation                   String?
+  explanationHindi              String?
+  subject                       String?
+  difficulty                    String?
+  topic                         String?
+  marks                         Int                @default(1)
+  negativeMarks                 Float?
+  hasNegativeMarks              Boolean            @default(false)
+  negativeMarksIfUnattempted    Float?
+  hasNegativeMarksIfUnattempted Boolean            @default(false)
+  partialMarking                Boolean            @default(false)
+  createdAt                     DateTime           @default(now())
+  updatedAt                     DateTime           @updatedAt
+  examId                        String?
+  solutionImage                 String?
+  responses                     QuestionResponse[]
+  exam                          Exam?              @relation(fields: [examId], references: [id], onDelete: Cascade)
+  mockTest                      MockTest?          @relation(fields: [mockTestId], references: [id], onDelete: Cascade)
+  section                       TestSection?       @relation(fields: [sectionId], references: [id])
+  bookmarks                     Bookmark[]
+
+  @@unique([mockTestId, questionNumber])
+  @@map("questions")
+}
+
+model TestAttempt {
+  id                 String             @id @default(cuid())
+  mockTestId         String
+  userId             String
+  attemptNumber      Int                @default(1)
+  startTime          DateTime
+  endTime            DateTime?
+  totalQuestions     Int
+  attemptedQuestions Int                @default(0)
+  correctAnswers     Int                @default(0)
+  wrongAnswers       Int                @default(0)
+  skippedQuestions   Int                @default(0)
+  totalMarks         Float              @default(0)
+  percentage         Float              @default(0)
+  timeTaken          Int?
+  isCompleted        Boolean            @default(false)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  responses          QuestionResponse[]
+  mockTest           MockTest           @relation(fields: [mockTestId], references: [id], onDelete: Cascade)
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([mockTestId, userId, attemptNumber])
+  @@map("test_attempts")
+}
+
+model LiveTestAttempt {
+  id                 String    @id @default(cuid())
+  examId             String
+  userId             String
+  startTime          DateTime
+  endTime            DateTime?
+  submittedAt        DateTime?
+  totalQuestions     Int
+  attemptedQuestions Int       @default(0)
+  correctAnswers     Int       @default(0)
+  wrongAnswers       Int       @default(0)
+  skippedQuestions   Int       @default(0)
+  totalMarks         Int       @default(0)
+  percentage         Float     @default(0)
+  timeTaken          Int?
+  isCompleted        Boolean   @default(false)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  exam               Exam      @relation(fields: [examId], references: [id], onDelete: Cascade)
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([examId, userId])
+  @@map("live_test_attempts")
+}
+
+model QuestionResponse {
+  id             String      @id @default(cuid())
+  attemptId      String
+  questionId     String
+  selectedOption String?
+  isCorrect      Boolean     @default(false)
+  timeTaken      Int?
+  createdAt      DateTime    @default(now())
+  attempt        TestAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question       Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+  @@map("question_responses")
+}
+
+model Bookmark {
+  id         String   @id @default(cuid())
+  userId     String
+  questionId String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@map("bookmarks")
+}
+
+model DocxUpload {
+  id            String     @id @default(cuid())
+  originalName  String
+  fileName      String     @unique
+  filePath      String
+  fileSize      Int
+  uploadedBy    String
+  status        String     @default("UPLOADED")
+  processingLog String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  mockTests     MockTest[]
+
+  @@map("docx_uploads")
+}
+
+model Folder {
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  description String?
+  parentId    String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  parent      Folder?    @relation("FolderToChildren", fields: [parentId], references: [id])
+  children    Folder[]   @relation("FolderToChildren")
+  mockTests   MockTest[]
+
+  @@unique([parentId, name])
+  @@map("folders")
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String
+  category  String   @default("general")
+  status    String   @default("new")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("contact_messages")
+}
+
+model Image {
+  id        String   @id @default(cuid())
+  data      Bytes
+  mimeType  String
+  filename  String
+  size      Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([createdAt])
+  @@map("images")
+}
+
+model FreeMaterialItem {
+  id           Int                @id @default(autoincrement())
+  parentId     Int?               @map("parent_id")
+  section      MaterialSection
+  type         MaterialType
+  title        String             @db.VarChar(255)
+  description  String?
+  url          String?
+  examId       String?            @map("exam_id")
+  isActive     Boolean            @default(true) @map("is_active")
+  createdAt    DateTime?          @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt    DateTime?          @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
+  fileData     Bytes?             @map("file_data")
+  mimeType     String?            @map("mime_type") @db.VarChar(255)
+  originalName String?            @map("original_name") @db.VarChar(255)
+  sourceId     Int?               @map("source_id")
+  exam         Exam?              @relation(fields: [examId], references: [id], onUpdate: NoAction)
+  parent       FreeMaterialItem?  @relation("FreeMaterialItemToChildren", fields: [parentId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  children     FreeMaterialItem[] @relation("FreeMaterialItemToChildren")
+  source       FreeMaterialItem?  @relation("FreeMaterialItemSource", fields: [sourceId], references: [id])
+  copies       FreeMaterialItem[] @relation("FreeMaterialItemSource")
+
+  @@index([parentId, section], map: "idx_free_materials_parent_section")
+  @@map("free_material_items")
+}
+
+model CurrentAffairItem {
+  id           Int                 @id @default(autoincrement())
+  parentId     Int?                @map("parent_id")
+  sourceId     Int?                @map("source_id")
+  type         MaterialType
+  title        String              @db.VarChar(255)
+  description  String?
+  url          String?
+  date         DateTime?           @map("date") @db.Timestamp(6)
+  fileData     Bytes?              @map("file_data")
+  mimeType     String?             @map("mime_type") @db.VarChar(255)
+  originalName String?             @map("original_name") @db.VarChar(255)
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt    DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
+  parent       CurrentAffairItem?  @relation("CurrentAffairItemToChildren", fields: [parentId], references: [id], onDelete: Cascade)
+  children     CurrentAffairItem[] @relation("CurrentAffairItemToChildren")
+  source       CurrentAffairItem?  @relation("CurrentAffairItemSource", fields: [sourceId], references: [id])
+  copies       CurrentAffairItem[] @relation("CurrentAffairItemSource")
+
+  @@index([parentId], map: "idx_current_affairs_parent")
+  @@map("current_affair_items")
+}
+
+enum MaterialSection {
+  DOCUMENT
+  VIDEO
+  TEST
+
+  @@map("MaterialSection")
+}
+
+enum MaterialType {
+  FOLDER
+  FILE
+  LINK
+  EXAM_LINK
+
+  @@map("MaterialType")
+}
+
+model Alert {
+  id             String   @id @default(cuid())
+  type           String   // 'signup', 'error', or 'report'
+  title          String
+  message        String
+  userId         String?  // For signup alerts, this is the new user's ID
+  errorCode      Int?     // For error alerts, HTTP status code
+  errorPath      String?  // For error alerts, the path where error occurred
+  errorDetails   String?  // For error alerts, additional error details
+  testId         String?  // For report alerts, the test ID
+  testTitle      String?  // For report alerts, the test title
+  questionNumber Int?     // For report alerts, the question number
+  reportCategory String?  // For report alerts: wrong_answer, unclear_question, image_issue, other
+  questionData   String?  // For report alerts: JSON with question text, options, images
+  isRead         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  user           User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([type])
+  @@index([isRead])
+  @@index([createdAt])
+  @@index([errorCode, errorPath, createdAt])
+  @@map("alerts")
+}
+
+// Security: Audit log for admin actions
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String   // Admin who performed the action
+  action     String   // Action type: USER_ROLE_CHANGE, USER_DELETE, PREMIUM_GRANT, etc.
+  targetType String?  // Type of target: USER, TEST, CATEGORY, etc.
+  targetId   String?  // ID of the affected entity
+  details    String?  // JSON with additional details
+  ipAddress  String?  // Client IP address
+  userAgent  String?  // Client user agent
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([targetId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// Security: Login attempts tracking for account lockout
+model LoginAttempt {
+  id           String    @id @default(cuid())
+  email        String    // Email attempted
+  ipAddress    String?   // IP address of attempt
+  success      Boolean   @default(false)
+  failureCount Int       @default(0)
+  lockedUntil  DateTime? // If locked, when it unlocks
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([email])
+  @@index([ipAddress])
+  @@index([lockedUntil])
+  @@map("login_attempts")
+}

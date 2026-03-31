@@ -1,0 +1,655 @@
+
+.question-section {
+  position: relative;
+  z-index: 10;
+}
+.tb-main-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  background: #fff;
+  z-index: 41;
+  opacity: 1;
+  -webkit-transition: all .3s cubic-bezier(.165, .84, .44, 1);
+  -o-transition: all .3s cubic-bezier(.165,.84,.44,1);
+  transition: all .3s cubic-bezier(.165, .84, .44, 1);
+  -webkit-box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
+  font-size: 16px;
+}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #f8fafc;
+  --foreground: #1e293b;
+  --primary-blue: #3b82f6;
+  --primary-blue-light: #60a5fa;
+  --primary-blue-dark: #1d4ed8;
+  --secondary-blue: #93c5fd;
+  --accent-orange: #f97316;
+  --accent-green: #10b981;
+  --accent-purple: #8b5cf6;
+  --accent-yellow: #f59e0b;
+  --success-green: #22c55e;
+  --warning-orange: #f59e0b;
+  --error-red: #ef4444;
+  --gray-50: #f8fafc;
+  --gray-100: #f1f5f9;
+  --gray-200: #e2e8f0;
+  --gray-300: #cbd5e1;
+  --gray-400: #94a3b8;
+  --gray-500: #64748b;
+  --gray-600: #475569;
+  --gray-700: #334155;
+  --gray-800: #1e293b;
+  --gray-900: #0f172a;
+  --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  --gradient-success: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  --gradient-warm: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* Base styles */
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Modern scrollbar styles */
+.scrollbar-hide::-webkit-scrollbar { 
+  display: none; 
+}
+.scrollbar-hide { 
+  -ms-overflow-style: none; 
+  scrollbar-width: none; 
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--gray-100);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gray-300);
+  border-radius: 3px;
+  transition: background-color 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-blue);
+}
+
+/* Enhanced focus styles */
+.focus-visible:focus-visible {
+  outline: 2px solid var(--primary-blue);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* Smooth transitions for all interactive elements */
+* {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+}
+
+/* Modern button styles */
+.btn-primary {
+  background: var(--gradient-primary);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 24px;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+}
+
+.btn-secondary {
+  background: white;
+  color: var(--primary-blue);
+  border: 2px solid var(--primary-blue);
+  border-radius: 12px;
+  padding: 12px 24px;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-secondary:hover {
+  background: var(--primary-blue);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+}
+
+/* Modern card styles */
+.card-modern {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--gray-200);
+  transition: all 0.3s ease;
+}
+
+.card-modern:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  border-color: var(--primary-blue);
+}
+
+/* Enhanced shadow utilities */
+.shadow-soft {
+  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+}
+
+.shadow-medium {
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.12);
+}
+
+.shadow-strong {
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+}
+
+.shadow-glow-blue {
+  box-shadow: 0 0 30px rgba(59, 130, 246, 0.3);
+}
+
+.shadow-glow-orange {
+  box-shadow: 0 0 30px rgba(249, 115, 22, 0.3);
+}
+
+/* Modern gradient utilities */
+.gradient-primary {
+  background: var(--gradient-primary);
+}
+
+.gradient-secondary {
+  background: var(--gradient-secondary);
+}
+
+.gradient-success {
+  background: var(--gradient-success);
+}
+
+.gradient-warm {
+  background: var(--gradient-warm);
+}
+
+/* Enhanced animation utilities */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes bounce-soft {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(59, 130, 246, 0.6);
+  }
+}
+
+.animate-fadeInUp {
+  animation: fadeInUp 0.8s ease-out;
+}
+
+.animate-fadeInScale {
+  animation: fadeInScale 0.6s ease-out;
+}
+
+.animate-slideInLeft {
+  animation: slideInLeft 0.8s ease-out;
+}
+
+.animate-slideInRight {
+  animation: slideInRight 0.8s ease-out;
+}
+
+.animate-bounce-soft {
+  animation: bounce-soft 2s infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 3s infinite;
+}
+
+/* Modern gradient text utilities */
+.gradient-text-primary {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-text-secondary {
+  background: var(--gradient-secondary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-text-warm {
+  background: var(--gradient-warm);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ==========================
+   TCS Instructions Symbols
+   ========================== */
+.actual-exam-ui .que-ans-states .label {
+  background: #fff;
+  width: 25px;
+  height: 20px;
+  display: inline-block;
+  vertical-align: middle;
+  border: 1px solid #333;
+  color: #333;
+  font-size: 14px;
+  font-weight: 500;
+}
+/* Ensure marked (bookmarked) legend shows purple in the symbols panel */
+.actual-exam-ui .que-ans-states .label.bookmarked {
+  background-color: #9b59b6 !important;
+  border-color: #9b59b6 !important;
+  color: #fff !important;
+  border-radius: 24px !important;
+  position: relative;
+}
+.actual-exam-ui .skipped {
+  border-radius: 0 0 20px 20px !important;
+  background-color: #c0392b !important;
+  border-color: #c0392b !important;
+  color: #fff !important;
+}
+.actual-exam-ui .attempted {
+  border-radius: 20px 20px 0 0 !important;
+  background-color: #27ae60 !important;
+  color: #fff !important;
+  border-color: #27ae60 !important;
+}
+.actual-exam-ui .bookmarked {
+  background-color: #9b59b6 !important;
+  border-radius: 24px !important;
+  border-color: #9b59b6 !important;
+  color: #fff !important;
+  position: relative;
+}
+.actual-exam-ui .attempted.bookmarked::after {
+  content: '';
+  position: absolute;
+  border-color: #27ae60;
+  border-style: solid;
+  border-width: 0 .3em .3em 0;
+  height: 1em;
+  top: -.375em;
+  right: 0;
+  transform: rotate(45deg);
+  width: .5em;
+}
+
+/* Legend purple to match question buttons */
+.actual-exam-ui .legend-purple { background-color: #9b59b6 !important; border-color: #9b59b6 !important; color: #fff !important; }
+
+/* Optional toggles if you later need “railway” variants */
+.actual-exam-ui .hide-on-railway { display: block; }
+.actual-exam-ui .show-on-railway { display: none; }
+
+/* TCS instructions typography and bullets */
+.actual-exam-ui .tcs-heading {
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 700;
+  margin: 10px 0 8px;
+}
+.actual-exam-ui { font-size: 14px; }
+.actual-exam-ui ol {
+  margin-left: 18px;
+  list-style: decimal;
+  list-style-position: outside;
+  padding-left: 1.2em;
+  line-height: 1.6;
+}
+.actual-exam-ui ol > li {
+  margin-bottom: 8px;
+}
+.actual-exam-ui ol > li > ol {
+  margin-top: 6px;
+  list-style: decimal;
+  padding-left: 1.4em;
+  line-height: 1.6;
+}
+.actual-exam-ui ol li::marker { font-weight: 400; color: #333; }
+.actual-exam-ui .c-test-instructions p { margin: 0; }
+
+/* TCS question list styling (right panel) */
+.actual-exam-ui .questionList { list-style: none; padding: 0; margin: 0; }
+.actual-exam-ui .questionList>li {
+  position: relative;
+  border: 1px solid #000;
+  font-size: 16px;
+  color: #000;
+  background-color: #f9f9f9;
+  margin: 7px;
+  float: left;
+  cursor: pointer;
+  width: 38px;
+  padding: 4px 0;
+  text-align: center;
+}
+.actual-exam-ui .questionList>li.current-question { border-radius: 50px !important; }
+.actual-exam-ui .label {
+  display: inline;
+  padding: .1em .3em;
+  font-size: 75%;
+  font-weight: 500;
+  line-height: 1;
+  color: #000;
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: baseline;
+  border-radius: 1px;
+}
+.clearfix::after { content: ''; display: table; clear: both; }
+
+/* TCS bottom buttons styles */
+.actual-exam-ui .btn { margin: 0; }
+.actual-exam-ui .btn-info-test, .btn-info-test {
+  background-color: #a9d0f5;
+  border: 1px solid #92c4f2;
+  color: #333;
+  text-shadow: 0 0 0 transparent;
+}
+button[type=button], button[type=reset] { cursor: pointer; }
+[type=reset], [type=submit], button, html [type=button] { -webkit-appearance: button; }
+.mar-t0 { margin-top: 0 !important; }
+.btn {
+  display: inline-block;
+  margin-bottom: 0;
+  font-weight: 500;
+  text-align: center;
+  vertical-align: middle;
+  touch-action: manipulation;
+  cursor: pointer;
+  background-image: none;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  -webkit-transition: all .3s cubic-bezier(.165, .84, .44, 1);
+  -o-transition: all .3s cubic-bezier(.165,.84,.44,1);
+  transition: all .3s cubic-bezier(.165, .84, .44, 1);
+  padding: 10px 16px; /* match screenshot height */
+  font-size: 16px;
+  line-height: 1.42857143;
+  border-radius: 6px;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* Cyan primary for Save & Next (same size as .btn-info-test) */
+.btn-primary-test {
+  background-color: #18c3d6;
+  border: 1px solid #0ca9ba;
+  color: #fff;
+}
+
+/* Slightly smaller button variant for bottom action bar */
+.btn-sm-test {
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+/* Side actions sticky container to mimic layout spacing */
+.actual-exam-ui {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.actual-exam-ui .side-actions {
+  margin-top: auto;
+  position: sticky;
+  bottom: 0;
+  background: #b4dbed; /* panel bg */
+  padding: 12px 14px;
+  box-shadow: 0 -1px 2px rgba(0,0,0,.2);
+  z-index: 5;
+}
+.actual-exam-ui .side-actions .btn { margin-bottom: 12px; }
+.actual-exam-ui .side-actions .btn:last-child { margin-bottom: 0; }
+
+/* Row layout for the first two buttons */
+.actual-exam-ui .actions-top-row { display: flex; gap: 12px; margin-bottom: 12px; }
+.actual-exam-ui .actions-top-row .btn { width: 100%; margin-bottom: 0; }
+
+/* TCS instructions: student profile side panel */
+@media (min-width: 768px) {
+  .actual-exam-ui .student-profile {
+    display: block;
+  }
+}
+.actual-exam-ui .student-profile {
+  position: fixed;
+  right: 0;
+  top: 52px; /* below fixed header */
+  bottom: 0;
+  width: 250px;
+  padding: 10px;
+  text-align: center;
+  display: none;
+  background: #f5f8fa;
+  border-left: 2px solid #cbd5e1; /* light gray divider */
+  overflow-y: auto;
+  z-index: 10;
+}
+
+/* Ensure panel is visible on >= md screens (placed after base rule to override display:none) */
+@media (min-width: 768px) {
+  .actual-exam-ui .student-profile { display: block; }
+}
+
+/* Header sizing */
+.tcs-header img { display: block; }
+
+/* Glass morphism effect */
+.glass {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+}
+
+.glass-dark {
+  background: rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+}
+
+/* Modern loading states */
+.loading-skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+  border-radius: 8px;
+}
+
+@keyframes loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Modern badge styles */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge-primary {
+  background: var(--primary-blue);
+  color: white;
+}
+
+.badge-success {
+  background: var(--success-green);
+  color: white;
+}
+
+.badge-warning {
+  background: var(--warning-orange);
+  color: white;
+}
+
+.badge-outline {
+  background: transparent;
+  border: 2px solid var(--primary-blue);
+  color: var(--primary-blue);
+}
+
+/* Modern input styles */
+.input-modern {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid var(--gray-200);
+  border-radius: 12px;
+  font-size: 16px;
+  transition: all 0.3s ease;
+  background: white;
+}
+
+.input-modern:focus {
+  outline: none;
+  border-color: var(--primary-blue);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* Responsive utilities */
+@media (max-width: 768px) {
+  .card-modern {
+    padding: 16px;
+    border-radius: 12px;
+  }
+  
+  .btn-primary, .btn-secondary {
+    padding: 10px 20px;
+    font-size: 14px;
+  }
+}
+
+/* Print styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  
+  body {
+    font-size: 12pt;
+    line-height: 1.4;
+    color: black;
+    background: white;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+    color: black;
+  }
+  
+  .gradient-text-primary,
+  .gradient-text-secondary,
+  .gradient-text-warm {
+    -webkit-text-fill-color: black;
+    background: none;
+  }
+}
